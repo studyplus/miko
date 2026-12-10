@@ -104,8 +104,6 @@ stateDiagram-v2
 - ORD-01 → `Ec::Order#confirmable?` / 在庫確認ロジック
 - ORD-02 → `Ec::Order#cancellable?` / ステータス判定
 - ORD-02 → `Ec::OrdersController#cancel`（アンカー） / キャンセル前のガード
-  <!-- cancel アクションは長く、ORD-02 に対応するのはその中のガード節だけなので、コード側に
-       `# miko: order_management/ORD-02` のアンカーを置いて指している。行番号（orders_controller.rb:42 等）は書かない（サンプル用コメント） -->
 - ORD-03 → `Ec::Order::CANCEL_GRACE_PERIOD` / 定数定義
 - ORD-04 → `Ec::OrderPolicy#cancel?` / ロール判定
 - ORD-05 → `Ec::Order#confirmable?` / 未決済注文数の判定
@@ -129,9 +127,7 @@ stateDiagram-v2
 <details><summary>実装マッピング</summary>
 
 - PAY-01 → `Ec::Jobs::ExpireUnpaidOrdersJob` / 未決済注文のキャンセル
-- PAY-01 → `config/schedule.yml` `expire_unpaid_orders` / 日次実行のスケジュール
-  <!-- 1 つのルールが処理本体とスケジュール設定の 2 層で実現されているので、層ごとに書く。
-       設定ファイルはパスをスコープ、キーを宣言として `Scope` `宣言` の形で参照する（サンプル用コメント） -->
+- PAY-01 → `config/schedule.yml` `expire_unpaid_orders` / 日次実行
 - PAY-02 → `Ec::Services::CancelOrderService` / 返金ジョブ投入
 
 </details>
@@ -184,7 +180,6 @@ stateDiagram-v2
 <details><summary>実装マッピング</summary>
 
 - RETRY-01 → `Ec::Jobs::PaymentNotificationJob` `sidekiq_options retry` / Sidekiq リトライに委譲
-  <!-- メソッドでも定数でもないクラス本体の宣言は、宣言の種類と対象名で特定する。retry: 25 のような値は写さない（サンプル用コメント） -->
 
 </details>
 
