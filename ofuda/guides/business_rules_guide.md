@@ -532,9 +532,29 @@ business_rules.md を更新するスキルは、更新の直後に以下を機�
 | スコープに属するもの | `Scope#name` | インスタンスメソッド等、スコープのインスタンスに紐づく | `Order#cancellable?` |
 | スコープ自体に紐づくもの | `Scope.name` | static メソッド、モジュール関数等、インスタンスを介さずアクセスする | `OrderService.bulk_cancel` |
 | 定数 / 型定義 | `Scope::NAME` | 定数、enum、型エイリアスなど | `Order::CANCEL_GRACE_PERIOD` |
-| スコープ単位 | `Scope` | 特定メンバを指さない場合 | `ExpireUnpaidOrdersJob` |
+| スコープ内の宣言 | `` `Scope` `宣言` `` | スコープ本体の宣言・設定。種類と対象名で特定し、値は写さない | `` `Order` `validates :quantity` ``、`` `config/schedule.yml` `expire_unpaid_orders` ``、`` `orders` `index_orders_on_shop_id_and_number` `` |
+| スコープ単位 | `Scope` | 特定の要素を指さない場合 | `ExpireUnpaidOrdersJob` |
 
-「スコープ」は言語に応じてクラス、モジュール、ファイル、パッケージ、名前空間などに読み替える。スコープは名前空間を含む完全修飾名で記述する（例: `App::Models::Order#cancellable?`、`com.example.order.OrderService.bulkCancel`）。
+「スコープ」は言語・形式に応じて、クラス、モジュール、ファイル、パッケージ、名前空間、DB のテーブル、設定ファイルなどに読み替える。スコープは名前空間を含む完全修飾名で記述する（例: `App::Models::Order#cancellable?`、`com.example.order.OrderService.bulkCancel`）。
+
+#### ルールIDアンカー
+
+**実装マッピングは行番号で書かない**（`order.rb:42`、`L42-58` 等）。行番号は無関係な変更ですぐずれ、ずれても diff から気づけない。ルールIDアンカーは、名前だけでは指せない場合（長いメソッドの一部の分岐等）でも行番号に逃げないための仕組みである。コードにルールIDのコメントを置き、マッピングからそれを参照する。既存のマッピングに行番号が残っていれば、更新のついでに名前かアンカーに書き換える。
+
+```ruby
+def cancel
+  order = current_user.orders.find(params[:id])
+  # miko: order_management/ORD-02
+  return head :unprocessable_entity unless order.cancellable?
+end
+```
+
+```markdown
+- ORD-02 → `Ec::OrdersController#cancel`（アンカー） / キャンセル前のガード
+```
+
+- 書式は `miko: {capability}/{ルールID}`（ルールIDはケイパビリティ内でしか一意でないため）。1 行 1 ルールとし、ルール本文は書かない
+- アンカーは実装時に置く。コードを読んでドキュメントを作るスキル（`/miko.new-cap`・`/miko.catchup`・`/miko.quick-catchup`）ではコードを変更しないので置かない
 
 ---
 

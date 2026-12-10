@@ -147,6 +147,8 @@ miko の原則として BR ルール本文の変更には proposal が必要。p
 
 - proposal がある場合のみ: proposal の新設・改訂・廃止を BR 本文に適用する
 - proposal がない場合: BR 本文は一切触らない（スコープガード (d) で除外済みのはず）
+- proposal で新設・改訂したルールの実装マッピングも更新する
+- proposal でルールを廃止した場合は、コード中のルールIDアンカー（`miko: {capability}/{ルールID}`）も削除する
 
 #### 横断カテゴリの書き込み時検査（lint）
 

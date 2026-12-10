@@ -103,7 +103,7 @@ stateDiagram-v2
 
 - ORD-01 → `Ec::Order#confirmable?` / 在庫確認ロジック
 - ORD-02 → `Ec::Order#cancellable?` / ステータス判定
-- ORD-02 → `Ec::OrdersController#cancel` / キャンセル前のガード
+- ORD-02 → `Ec::OrdersController#cancel`（アンカー） / キャンセル前のガード
 - ORD-03 → `Ec::Order::CANCEL_GRACE_PERIOD` / 定数定義
 - ORD-04 → `Ec::OrderPolicy#cancel?` / ロール判定
 - ORD-05 → `Ec::Order#confirmable?` / 未決済注文数の判定
@@ -126,7 +126,8 @@ stateDiagram-v2
 
 <details><summary>実装マッピング</summary>
 
-- PAY-01 → `Ec::Jobs::ExpireUnpaidOrdersJob` / 日次バッチ
+- PAY-01 → `Ec::Jobs::ExpireUnpaidOrdersJob` / 未決済注文のキャンセル
+- PAY-01 → `config/schedule.yml` `expire_unpaid_orders` / 日次実行
 - PAY-02 → `Ec::Services::CancelOrderService` / 返金ジョブ投入
 
 </details>
@@ -178,7 +179,7 @@ stateDiagram-v2
 
 <details><summary>実装マッピング</summary>
 
-- RETRY-01 → `Ec::Jobs::PaymentNotificationJob` / Sidekiq リトライに委譲
+- RETRY-01 → `Ec::Jobs::PaymentNotificationJob` `sidekiq_options retry` / Sidekiq リトライに委譲
 
 </details>
 
