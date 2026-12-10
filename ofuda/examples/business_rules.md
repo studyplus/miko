@@ -103,7 +103,9 @@ stateDiagram-v2
 
 - ORD-01 → `Ec::Order#confirmable?` / 在庫確認ロジック
 - ORD-02 → `Ec::Order#cancellable?` / ステータス判定
-- ORD-02 → `Ec::OrdersController#cancel` / キャンセル前のガード
+- ORD-02 → `Ec::OrdersController#cancel`（アンカー） / キャンセル前のガード
+  <!-- cancel アクションは長く、ORD-02 に対応するのはその中のガード節だけなので、コード側に
+       `# miko: order_management/ORD-02` のアンカーを置いて指している。行番号（orders_controller.rb:42 等）は書かない（サンプル用コメント） -->
 - ORD-03 → `Ec::Order::CANCEL_GRACE_PERIOD` / 定数定義
 - ORD-04 → `Ec::OrderPolicy#cancel?` / ロール判定
 - ORD-05 → `Ec::Order#confirmable?` / 未決済注文数の判定
